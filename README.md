@@ -69,15 +69,15 @@ Then open `http://localhost:8000` and start a session
 - Blok sırası dengeli atanır: 6 permütasyon karıştırılıp gruplara sırayla verilir. 18 kişilik oturumda (6 grup) her sıra tam bir kez çıkar. Sabit sıra gerekirse `network_within` config'indeki yorum satırı yapılmış `block_order` satırı açılır.
 - Test: `deney_testleri/` altındaki `tests.py` (bot) ve `check_payoffs.py`. Eski dosyaların yedeği: `tez/otree/yedek_29Ekim_duzeltme_oncesi/`.
 
-## Sınıf deneyi: sunucu, dayanıklılık ve prova (10–11 Kasım 2026)
+## Oturum sunucusu, dayanıklılık ve prova (10–11 Kasım 2026)
 
-- Sınıf oturumu `baslat_sinif.ps1` ile başlatılır (`prodserver`, Cloudflare tüneli); adım adım yönerge `Sinif_Deneyi_Teknik_Rehber.docx` içindedir. Eski betik `baslat_sinif_eski.ps1` olarak durur.
+- Oturum `baslat_sinif.ps1` ile başlatılır (`prodserver`, Cloudflare tüneli); adım adım yönerge `Sinif_Deneyi_Teknik_Rehber.docx` içindedir. Eski betik `baslat_sinif_eski.ps1` olarak durur.
 - Betik QuickEdit'i kapatır, uykuyu engeller, sunucu çıktısını `loglar/` altına yazar ve veritabanını her 5 dakikada SQLite yedekleme yöntemiyle `veri_yedekleri/` içine yedekler. Bu sürüm Windows'ta henüz denenmemiştir.
 - `network_within` ve `demo_network_within` içindeki `templates/<app>/WaitForAll.html`, bekleme sayfasını 10–15 sn'de bir yeniler (websocket bildirimi kaybolursa takılmayı önler).
-- `../deney_testleri/`: `tests.py` (bot testi; canlı veritabanı olan klasörde `otree test` çalıştırmayın, `db.sqlite3`'ü boşaltır), `yuk_testi.py` (sanal öğrenci yük testi; kullanım Rehber Bölüm 15), `check_payoffs.py`.
+- `../deney_testleri/`: `tests.py` (bot testi; canlı veritabanı olan klasörde `otree test` çalıştırmayın, `db.sqlite3`'ü boşaltır), `yuk_testi.py` (sanal katılımcı yük testi; kullanım Rehber Bölüm 15), `check_payoffs.py`.
 - Değişiklik öncesi dosyaların yedeği: `../yedekler/yedek_11Kasim_duzeltme_oncesi/`.
-- **Oturum kurma (12 Kasım 2026):** Oturum panelden `Create` ile **değil**, `python oturum_olustur.py N` (N: 3'ün katı; demo için `--config demo_network_within --oda demo`) ile kurulur. Panelden kurulum, öğrenci istekleriyle çakışıp yarım oturum bırakabiliyor (provada 3 denemenin 2'si başarısız oldu). `baslat_sinif.ps1` her başlatmada rastgele bir REST anahtarını `rest_anahtari.txt` dosyasına yazar; `oturum_olustur.py` bunu kullanır. Bu dosyayı paylaşmayın.
-- İki yük provası (27/30 sanal öğrenci, tünel üzerinden) 18 turu tamamladı; ikincisinde hata sayısı 0.
+- **Oturum kurma (12 Kasım 2026):** Oturum panelden `Create` ile **değil**, `python oturum_olustur.py N` (N: 3'ün katı; demo için `--config demo_network_within --oda demo`) ile kurulur. Panelden kurulum, katılımcı istekleriyle çakışıp yarım oturum bırakabiliyor (provada 3 denemenin 2'si başarısız oldu). `baslat_sinif.ps1` her başlatmada rastgele bir REST anahtarını `rest_anahtari.txt` dosyasına yazar; `oturum_olustur.py` bunu kullanır. Bu dosyayı paylaşmayın.
+- İki yük provası (27/30 sanal katılımcı, tünel üzerinden) 18 turu tamamladı; ikincisinde hata sayısı 0.
 
 ## PostgreSQL (13 Kasım 2026)
 
@@ -86,11 +86,14 @@ Then open `http://localhost:8000` and start a session
 - Geri yükleme (sunucu kapalıyken): `pg_restore --clean --if-exists --no-owner --dbname=<adres> <yedek.dump>`.
 - 4–12 Kasım oturumlarının verisi `db.sqlite3` ve `veri_yedekleri/*.sqlite3` içinde kalır; PostgreSQL'e aktarılmamıştır.
 - Bu sürüm Windows'ta henüz denenmemiştir; gerçek oturumdan önce `../deney_testleri/yuk_testi.py` ile prova yapılmalıdır.
+
 ## Data analysis (Chapter 3)
 
-Python analysis of the classroom sessions (117 participants, 39 groups) is in [`analysis/`](analysis/README.md):
+Python analysis of the first Beta Sessions (117 participants, 39 groups) is in [`analysis/`](analysis/README.md):
 pre-planned hypothesis tests, network effects, prosocial measurement and structural estimation of the CES
 parameters `(σ, λ)`. Data are not included.
+The analysis of all Beta Sessions (222 participants, 74 groups) is in
+[thesis-experiment-analysis](https://github.com/ozgeyurdakurban/thesis-experiment-analysis).
 
 ## Lisans / License
 
