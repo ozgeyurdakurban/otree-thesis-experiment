@@ -1,6 +1,6 @@
 # Chapter 3 – Data analysis of the networked public good experiment
 
-Python analysis of the classroom sessions of the experiment in this repository
+Python analysis of the first Beta Sessions of the experiment in this repository
 (Control, Cycle and Star networks; within-subject, 3 blocks × 6 rounds; prosocial survey and an incentivised
 dictator donation). Each folder is one analysis round; scripts are numbered in run order, and every script's
 console output is kept next to it (`*_cikti.txt`, `*_log.txt`, `.json`, `.csv`, figures).

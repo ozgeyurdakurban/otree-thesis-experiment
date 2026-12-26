@@ -60,40 +60,40 @@ Then open `http://localhost:8000` and start a session
   `ADMIN_PASSWORD` in `settings.py`.
 - Data are anonymous; no identifying information is collected (see the consent page).
 
-## Ödeme, yuvarlama, odalar ve blok sırası (29 Ekim 2026 düzeltmeleri)
+## Payment, rounding, rooms and block order (fixes of 29 October 2026)
 
-- `POINTS_DECIMAL_PLACES = 2`: tur payoff'ları yuvarlanmaz (0,25'in katları); ekranlarda hesaplanan değer gösterilir (18,5; 13,25).
-- Yalnızca son sayfalarda (FinalResults, PaymentInfo) nihai toplam ödeme **tam liraya yukarı** yuvarlanır. `final_total_tl` bu yuvarlanmış tutardır.
-- `participant.payoff` katılım ücretini **içermez**; oTree admin Payments sayfası ücreti kendisi ekler (aksi halde 2 kez sayılırdı).
-- `ROOMS`: `itu_lab` ve `yeditepe_lab`; terminal etiketleri `_rooms/*.txt` içinde (ITU-01…18, YED-01…18; gerçek terminallere göre düzenle).
-- Blok sırası dengeli atanır: 6 permütasyon karıştırılıp gruplara sırayla verilir. 18 kişilik oturumda (6 grup) her sıra tam bir kez çıkar. Sabit sıra gerekirse `network_within` config'indeki yorum satırı yapılmış `block_order` satırı açılır.
-- Test: `deney_testleri/` altındaki `tests.py` (bot) ve `check_payoffs.py`. Eski dosyaların yedeği: `tez/otree/yedek_29Ekim_duzeltme_oncesi/`.
+- `POINTS_DECIMAL_PLACES = 2`: round payoffs are not rounded (they are multiples of 0.25), and the screens show the computed value (18.5; 13.25).
+- Only on the last pages (FinalResults, PaymentInfo) the final total payment is rounded **up to a whole lira**. `final_total_tl` is this rounded amount.
+- `participant.payoff` does **not** include the participation fee. The Payments page of the oTree admin adds the fee itself (otherwise it would be counted twice).
+- `ROOMS`: `itu_lab` and `yeditepe_lab`. The terminal labels are in `_rooms/*.txt` (ITU-01…18, YED-01…18; edit them to match the real terminals).
+- The block order is balanced: the 6 permutations are shuffled and given to the groups in turn. In a session with 18 participants (6 groups) each order appears exactly once. If a fixed order is needed, uncomment the `block_order` line in the `network_within` config.
+- Tests: `tests.py` (bots) and `check_payoffs.py` under `deney_testleri/`.
 
-## Sınıf deneyi: sunucu, dayanıklılık ve prova (10–11 Kasım 2026)
+## Session server, robustness and rehearsals (10–11 November 2026)
 
-- Sınıf oturumu `baslat_sinif.ps1` ile başlatılır (`prodserver`, Cloudflare tüneli); adım adım yönerge `Sinif_Deneyi_Teknik_Rehber.docx` içindedir. Eski betik `baslat_sinif_eski.ps1` olarak durur.
-- Betik QuickEdit'i kapatır, uykuyu engeller, sunucu çıktısını `loglar/` altına yazar ve veritabanını her 5 dakikada SQLite yedekleme yöntemiyle `veri_yedekleri/` içine yedekler. Bu sürüm Windows'ta henüz denenmemiştir.
-- `network_within` ve `demo_network_within` içindeki `templates/<app>/WaitForAll.html`, bekleme sayfasını 10–15 sn'de bir yeniler (websocket bildirimi kaybolursa takılmayı önler).
-- `../deney_testleri/`: `tests.py` (bot testi; canlı veritabanı olan klasörde `otree test` çalıştırmayın, `db.sqlite3`'ü boşaltır), `yuk_testi.py` (sanal öğrenci yük testi; kullanım Rehber Bölüm 15), `check_payoffs.py`.
-- Değişiklik öncesi dosyaların yedeği: `../yedekler/yedek_11Kasim_duzeltme_oncesi/`.
-- **Oturum kurma (12 Kasım 2026):** Oturum panelden `Create` ile **değil**, `python oturum_olustur.py N` (N: 3'ün katı; demo için `--config demo_network_within --oda demo`) ile kurulur. Panelden kurulum, öğrenci istekleriyle çakışıp yarım oturum bırakabiliyor (provada 3 denemenin 2'si başarısız oldu). `baslat_sinif.ps1` her başlatmada rastgele bir REST anahtarını `rest_anahtari.txt` dosyasına yazar; `oturum_olustur.py` bunu kullanır. Bu dosyayı paylaşmayın.
-- İki yük provası (27/30 sanal öğrenci, tünel üzerinden) 18 turu tamamladı; ikincisinde hata sayısı 0.
+- A session is started with `baslat_sinif.ps1` (`prodserver`, Cloudflare tunnel). The step-by-step instructions are in the technical guide for running a session.
+- The script turns off QuickEdit, prevents the computer from sleeping, writes the server output under `loglar/` and backs up the database every 5 minutes into `veri_yedekleri/` with the SQLite backup method.
+- `templates/<app>/WaitForAll.html` in `network_within` and `demo_network_within` refreshes the wait page every 10–15 seconds, so that a lost websocket notification does not block a group.
+- `deney_testleri/`: `tests.py` (bot test; do not run `otree test` in a folder with a live database, because it empties `db.sqlite3`), `yuk_testi.py` (load test with virtual participants) and `check_payoffs.py`.
+- **Creating a session (12 November 2026):** A session is created with `python oturum_olustur.py N` (N is a multiple of 3; for the demo, `--config demo_network_within --oda demo`), **not** with `Create` in the admin panel. Creating a session from the panel can clash with the requests of participants who are connecting and leave a half-created session (2 of 3 attempts failed in a rehearsal). `baslat_sinif.ps1` writes a random REST key to `rest_anahtari.txt` at every start, and `oturum_olustur.py` uses it. Do not share this file.
+- Two load rehearsals (27 and 30 virtual participants, through the tunnel) completed all 18 rounds. The second one had no errors.
 
-## PostgreSQL (13 Kasım 2026)
+## PostgreSQL (13 November 2026)
 
-- Proje klasöründe `veritabani_url.txt` varsa `baslat_sinif.ps1` sunucuyu PostgreSQL ile başlatır (`DATABASE_URL`); dosya yoksa eskisi gibi SQLite (`db.sqlite3`) kullanılır. Dosyanın biçimi `veritabani_url_ORNEK.txt` içindedir; dosya `.gitignore` kapsamındadır, GitHub'a gitmez.
-- Betik başlangıçta `pg_kontrol.py` ile bağlantıyı sınar; veritabanı boşsa tabloları kurar, doluysa `pg_dump` ile `veri_yedekleri/pg_baslangic_*.dump` yedeğini alır ve sunucu çalışırken 15 dakikada bir `pg_canli_*.dump` üretir.
-- Geri yükleme (sunucu kapalıyken): `pg_restore --clean --if-exists --no-owner --dbname=<adres> <yedek.dump>`.
-- 4–12 Kasım oturumlarının verisi `db.sqlite3` ve `veri_yedekleri/*.sqlite3` içinde kalır; PostgreSQL'e aktarılmamıştır.
-- Bu sürüm Windows'ta henüz denenmemiştir; gerçek oturumdan önce `../deney_testleri/yuk_testi.py` ile prova yapılmalıdır.
+- If the project folder has a file `veritabani_url.txt`, `baslat_sinif.ps1` starts the server with PostgreSQL (`DATABASE_URL`). Without the file it uses SQLite (`db.sqlite3`) as before. The format of the file is in `veritabani_url_ORNEK.txt`. The file is in `.gitignore` and is not pushed to GitHub.
+- At the start the script tests the connection with `pg_kontrol.py`. If the database is empty it creates the tables. If it has data, it takes a backup with `pg_dump` (`veri_yedekleri/pg_baslangic_*.dump`) and writes a new backup (`pg_canli_*.dump`) every 15 minutes while the server runs.
+- To restore (with the server stopped): `pg_restore --clean --if-exists --no-owner --dbname=<address> <backup.dump>`.
+- The data of the sessions of 4–12 November stay in `db.sqlite3` and `veri_yedekleri/*.sqlite3`. They were not moved to PostgreSQL.
+- Before a real session, run a rehearsal with `deney_testleri/yuk_testi.py`.
+
 ## Data analysis (Chapter 3)
 
-Python analysis of the classroom sessions (117 participants, 39 groups) is in [`analysis/`](analysis/README.md):
+Python analysis of the first Beta Sessions (117 participants, 39 groups) is in [`analysis/`](analysis/README.md):
 pre-planned hypothesis tests, network effects, prosocial measurement and structural estimation of the CES
 parameters `(σ, λ)`. Data are not included.
+The analysis of all Beta Sessions (222 participants, 74 groups) is in
+[thesis-experiment-analysis](https://github.com/ozgeyurdakurban/thesis-experiment-analysis).
 
-## Lisans / License
-
-Özgün kod katkılarım **MIT**, özgün metinlerim ve yaratıcı içeriklerim **CC BY 4.0** kapsamındadır. Üçüncü taraf içerikler kendi koşullarını korur. [Kapsam ve tam metinler](LICENSE.md).
+## License
 
 My original code contributions are licensed under **MIT**; my original text and creative content under **CC BY 4.0**. Third-party material retains its own terms. See [scope and full texts](LICENSE.md).
